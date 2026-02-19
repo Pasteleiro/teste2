@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vença Seu Vício — Pare de Fumar em 15 Dias</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fire: #FF3D00;
+    --ember: #FF6B35;
+    --gold: #FFD23F;
+    --deep: #0D0D1A;
+    --ash: #E8E0D5;
+    --green: #00C896;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--deep); color: var(--ash); font-family: 'DM Sans', sans-serif; overflow-x: hidden; }
+
+  /* SPARKS */
+  .sparks { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .spark { position: absolute; border-radius: 50%; opacity: 0; animation: float-spark linear infinite; }
+  @keyframes float-spark {
+    0%   { opacity: 0; transform: translateY(0) scale(1); }
+    10%  { opacity: 1; }
+    80%  { opacity: 0.35; }
+    100% { opacity: 0; transform: translateY(-110vh) scale(0.2); }
+  }
+
+  /* HERO */
+  .hero {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 80px 20px 60px; text-align: center;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 55% at 50% 35%, #3D0A00 0%, var(--deep) 70%);
+    z-index: 0;
+  }
+  .hero-content { position: relative; z-index: 2; max-width: 860px; width: 100%; }
+
+  .badge {
+    display: inline-block; background: var(--fire); color: #fff;
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 6px 18px; border-radius: 2px; margin-bottom: 28px;
+    animation: pulse-badge 2.2s ease-in-out infinite;
+  }
+  @keyframes pulse-badge {
+    0%,100% { box-shadow: 0 0 0 0 rgba(255,61,0,0.6); }
+    50%      { box-shadow: 0 0 0 12px rgba(255,61,0,0); }
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 14vw, 9.5rem);
+    line-height: 0.9; letter-spacing: 0.02em; color: var(--ash);
+    animation: reveal-up 0.9s cubic-bezier(.16,1,.3,1) both;
+  }
+  .hero-title span { display: block; color: var(--fire); text-shadow: 0 0 60px rgba(255,61,0,0.5); }
+  @keyframes reveal-up {
+    from { opacity: 0; transform: translateY(40px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-sub {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(1rem, 3vw, 1.4rem); color: var(--gold);
+    margin: 18px 0 10px;
+    animation: reveal-up 0.9s 0.2s cubic-bezier(.16,1,.3,1) both;
+  }
+  .hero-desc {
+    font-size: 1rem; color: rgba(232,224,213,0.65);
+    max-width: 540px; margin: 0 auto 36px; line-height: 1.7;
+    animation: reveal-up 0.9s 0.3s cubic-bezier(.16,1,.3,1) both;
+  }
+
+  /* VSL PLAYER */
+  .vsl-wrap {
+    position: relative; z-index: 2;
+    width: 100%; max-width: 780px; margin: 0 auto 20px;
+    animation: reveal-up 0.9s 0.45s cubic-bezier(.16,1,.3,1) both;
+  }
+  .vsl-outer {
+    border-radius: 10px; overflow: hidden;
+    box-shadow: 0 0 0 3px var(--fire), 0 30px 80px rgba(255,61,0,0.4);
+    background: #000;
+  }
+  .vsl-ratio { position: relative; padding-top: 56.25%; }
+
+  /* Placeholder */
+  .vsl-placeholder {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, #1a0500, #0d0d1a);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 16px; cursor: pointer;
+  }
+  .play-btn {
+    width: 80px; height: 80px; background: var(--fire); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 2rem;
+    box-shadow: 0 0 40px rgba(255,61,0,0.6); transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .vsl-placeholder:hover .play-btn { transform: scale(1.08); box-shadow: 0 0 60px rgba(255,61,0,0.8); }
+  .vsl-placeholder p { color: rgba(232,224,213,0.6); font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase; }
+
+  /* iFrame */
+  .vsl-iframe-wrap { position: absolute; inset: 0; display: none; }
+  .vsl-iframe-wrap iframe { width: 100%; height: 100%; border: none; }
+
+  /* Bloqueador */
+  .vsl-blocker { position: absolute; inset: 0; z-index: 10; cursor: not-allowed; background: transparent; }
+
+  /* Aviso */
+  .vsl-block-msg {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    background: rgba(0,0,0,0.88); border: 1px solid var(--fire); border-radius: 8px;
+    padding: 16px 28px; text-align: center;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.85rem; color: var(--ash);
+    pointer-events: none; opacity: 0; transition: opacity 0.3s; white-space: nowrap; z-index: 20;
+  }
+  .vsl-block-msg.show { opacity: 1; }
+
+  /* Barra de progresso */
+  .vsl-progress-bar { height: 5px; background: rgba(255,255,255,0.08); }
+  .vsl-progress-fill { height: 100%; background: linear-gradient(90deg, var(--fire), var(--gold)); width: 0%; transition: width 1s linear; }
+
+  /* Timer */
+  .vsl-timer { display: flex; justify-content: flex-end; padding: 8px 14px; background: #000; font-size: 0.78rem; color: rgba(255,255,255,0.4); }
+
+  /* CTA pós-vídeo */
+  .vsl-cta { margin-top: 24px; opacity: 0; transform: translateY(20px); transition: opacity 0.7s ease, transform 0.7s ease; pointer-events: none; }
+  .vsl-cta.visible { opacity: 1; transform: translateY(0); pointer-events: all; }
+
+  .hint-watch { font-size: 0.85rem; color: rgba(232,224,213,0.38); margin-top: 10px; }
+  .hint-watch.hidden { display: none; }
+
+  /* STRIP */
+  .strip { background: var(--fire); padding: 16px 0; overflow: hidden; white-space: nowrap; position: relative; z-index: 1; }
+  .strip-inner { display: inline-flex; gap: 60px; animation: marquee 22s linear infinite; }
+  .strip-inner span { font-family: 'Bebas Neue', sans-serif; font-size: 1.25rem; letter-spacing: 0.1em; color: var(--deep); }
+  .strip-inner span::before { content: '◆ '; color: var(--gold); }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* SECTIONS */
+  .section { padding: 100px 20px; max-width: 1000px; margin: 0 auto; position: relative; z-index: 1; }
+  .section-label { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--fire); margin-bottom: 14px; }
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2.5rem, 7vw, 4.8rem); line-height: 1; margin-bottom: 20px; color: var(--ash); }
+
+  .problem-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px,1fr)); gap: 20px; margin-top: 44px; }
+  .problem-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,61,0,0.2); border-radius: 8px; padding: 28px 22px; transition: border-color 0.3s, transform 0.3s; }
+  .problem-card:hover { border-color: var(--fire); transform: translateY(-4px); }
+  .problem-card .icon { font-size: 2rem; margin-bottom: 14px; }
+  .problem-card h3 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1rem; margin-bottom: 8px; }
+  .problem-card p { font-size: 0.88rem; color: rgba(232,224,213,0.6); line-height: 1.65; }
+
+  /* METHOD */
+  .method-section { padding: 100px 20px; background: linear-gradient(180deg, var(--deep) 0%, #120820 100%); position: relative; z-index: 1; }
+  .method-inner { max-width: 1000px; margin: 0 auto; }
+  .phases { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 52px; }
+  @media (max-width: 620px) { .phases { grid-template-columns: 1fr; } }
+  .phase-card { border-radius: 12px; padding: 38px 30px; position: relative; overflow: hidden; }
+  .phase-card.fire-phase { background: linear-gradient(135deg,#1a0a00,#3D1000); border: 1px solid rgba(255,61,0,0.4); }
+  .phase-card.green-phase { background: linear-gradient(135deg,#001a12,#003D28); border: 1px solid rgba(0,200,150,0.4); }
+  .phase-num { font-family: 'Bebas Neue', sans-serif; font-size: 5rem; line-height: 1; opacity: 0.12; position: absolute; top: 14px; right: 22px; }
+  .fire-phase .phase-num { color: var(--fire); }
+  .green-phase .phase-num { color: var(--green); }
+  .phase-tag { display: inline-block; padding: 4px 12px; border-radius: 2px; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 14px; }
+  .fire-phase .phase-tag { background: var(--fire); color: #fff; }
+  .green-phase .phase-tag { background: var(--green); color: var(--deep); }
+  .phase-card h3 { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; margin-bottom: 10px; }
+  .fire-phase h3 { color: var(--ember); }
+  .green-phase h3 { color: var(--green); }
+  .phase-card p { font-size: 0.9rem; color: rgba(232,224,213,0.7); line-height: 1.7; }
+  .phase-items { list-style: none; margin-top: 18px; display: flex; flex-direction: column; gap: 9px; }
+  .phase-items li { font-size: 0.88rem; color: rgba(232,224,213,0.8); padding-left: 18px; position: relative; }
+  .fire-phase .phase-items li::before { content: '→'; position: absolute; left: 0; color: var(--fire); }
+  .green-phase .phase-items li::before { content: '→'; position: absolute; left: 0; color: var(--green); }
+
+  /* TESTIMONIALS */
+  .testi-section { padding: 100px 20px; max-width: 900px; margin: 0 auto; position: relative; z-index: 1; }
+  .testi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap: 24px; margin-top: 50px; }
+  .testi-card { background: rgba(255,255,255,0.04); border-left: 4px solid var(--fire); border-radius: 0 8px 8px 0; padding: 30px 26px; }
+  .testi-card .stars { color: var(--gold); font-size: 0.95rem; margin-bottom: 14px; letter-spacing: 2px; }
+  .testi-card blockquote { font-size: 0.96rem; line-height: 1.75; color: rgba(232,224,213,0.82); font-style: italic; margin-bottom: 18px; }
+  .testi-card .author { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.83rem; color: var(--gold); }
+  .testi-card .result { display: inline-block; margin-top: 8px; background: rgba(0,200,150,0.12); border: 1px solid var(--green); color: var(--green); font-size: 0.72rem; font-family: 'Syne', sans-serif; font-weight: 700; padding: 3px 10px; border-radius: 2px; letter-spacing: 0.08em; }
+
+  /* OFFER */
+  .offer-section { padding: 100px 20px; background: radial-gradient(ellipse 70% 50% at 50% 50%, #200800 0%, var(--deep) 70%); position: relative; z-index: 1; }
+  .offer-inner { max-width: 680px; margin: 0 auto; text-align: center; }
+  .offer-box { background: rgba(255,255,255,0.04); border: 2px solid var(--fire); border-radius: 16px; padding: 52px 36px; margin-top: 44px; position: relative; }
+  .offer-box::before { content: 'OFERTA ESPECIAL'; position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: var(--fire); color: #fff; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.68rem; letter-spacing: 0.2em; padding: 4px 18px; border-radius: 2px; }
+  .offer-price { font-family: 'Bebas Neue', sans-serif; font-size: 5.5rem; line-height: 1; color: var(--gold); text-shadow: 0 0 40px rgba(255,210,63,0.35); }
+  .offer-price sup { font-size: 2.2rem; vertical-align: super; }
+  .offer-price-note { color: rgba(232,224,213,0.45); font-size: 0.85rem; margin-bottom: 28px; }
+  .offer-includes { list-style: none; margin: 24px 0 36px; text-align: left; display: flex; flex-direction: column; gap: 12px; }
+  .offer-includes li { font-size: 0.92rem; color: rgba(232,224,213,0.82); padding-left: 26px; position: relative; }
+  .offer-includes li::before { content: '✔'; position: absolute; left: 0; color: var(--green); font-weight: 700; }
+
+  .cta-btn, .cta-btn-large {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--fire) 0%, var(--gold) 100%);
+    color: var(--deep); font-family: 'Syne', sans-serif; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.05em;
+    text-decoration: none; border-radius: 5px;
+    box-shadow: 0 10px 40px rgba(255,61,0,0.45);
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .cta-btn { font-size: 1.1rem; padding: 18px 46px; }
+  .cta-btn-large { display: block; font-size: 1.15rem; padding: 22px 36px; }
+  .cta-btn:hover, .cta-btn-large:hover { transform: translateY(-3px); box-shadow: 0 18px 60px rgba(255,61,0,0.6); }
+  .guarantee { margin-top: 20px; font-size: 0.82rem; color: rgba(232,224,213,0.38); }
+
+  footer { text-align: center; padding: 40px 20px; border-top: 1px solid rgba(255,255,255,0.07); font-size: 0.78rem; color: rgba(232,224,213,0.28); position: relative; z-index: 1; }
+
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="sparks" id="sparks"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="badge">🔥 Método Comprovado · Ebook Digital</div>
+    <h1 class="hero-title">Vença<span>Seu Vício</span></h1>
+    <p class="hero-sub">Pare de fumar em 15 dias. Livre-se para sempre em 45.</p>
+    <p class="hero-desc">Assista ao vídeo abaixo antes de decidir qualquer coisa.</p>
+
+    <!-- VSL PLAYER -->
+    <div class="vsl-wrap">
+      <div class="vsl-outer">
+        <div class="vsl-ratio">
+
+          <!-- PLACEHOLDER -->
+          <div class="vsl-placeholder" id="vslPlaceholder">
+            <div class="play-btn">▶</div>
+            <p>Assista antes de fechar essa página</p>
+          </div>
+
+          <!-- IFRAME
+               INSTRUÇÕES:
+               1. Suba o vídeo no YouTube como "Não listado"
+               2. Substitua SEU_VIDEO_ID pelo ID do vídeo (o que aparece após ?v= na URL)
+               3. Altere VIDEO_DURATION_SEGUNDOS no script para a duração real do seu vídeo
+          -->
+          <div class="vsl-iframe-wrap" id="vslIframeWrap">
+            <iframe
+              id="vslIframe"
+              src=""
+              data-src="https://www.youtube.com/embed/SEU_VIDEO_ID?autoplay=1&controls=0&modestbranding=1&rel=0&disablekb=1&fs=0&iv_load_policy=3&enablejsapi=1"
+              allow="autoplay; encrypted-media"
+            ></iframe>
+          </div>
+
+          <!-- BLOQUEADOR DE CLIQUES -->
+          <div class="vsl-blocker" id="vslBlocker"></div>
+          <div class="vsl-block-msg" id="vslBlockMsg">⚠️ Assista ao vídeo completo para liberar o acesso</div>
+
+        </div>
+
+        <div class="vsl-progress-bar">
+          <div class="vsl-progress-fill" id="vslProgressFill"></div>
+        </div>
+        <div class="vsl-timer">
+          <span id="vslTimerText">Clique em ▶ para começar</span>
+        </div>
+      </div>
+
+      <p class="hint-watch" id="hintWatch">👆 Assista ao vídeo completo — o botão de acesso será liberado automaticamente</p>
+
+      <div class="vsl-cta" id="vslCta">
+        <a href="#oferta" class="cta-btn">Quero parar de fumar agora →</a>
+        <p style="margin-top:12px; font-size:0.82rem; color:rgba(232,224,213,0.4);">Apenas R$&nbsp;34,99 · acesso imediato</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- STRIP -->
+<div class="strip">
+  <div class="strip-inner">
+    <span>Pare de fumar em 15 dias</span><span>Método passo a passo</span>
+    <span>Sem remédios</span><span>Resultado comprovado</span><span>Acesso imediato</span>
+    <span>Pare de fumar em 15 dias</span><span>Método passo a passo</span>
+    <span>Sem remédios</span><span>Resultado comprovado</span><span>Acesso imediato</span>
+  </div>
+</div>
+
+<!-- PROBLEMA -->
+<section class="section reveal">
+  <p class="section-label">O problema</p>
+  <h2 class="section-title">Você já tentou parar.<br>Mas o cigarro sempre vence.</h2>
+  <p style="color:rgba(232,224,213,0.65); max-width:540px; line-height:1.8; font-size:0.98rem;">
+    Não é fraqueza. O cigarro cria dois vícios ao mesmo tempo — e quase ninguém te conta isso. Este ebook ataca os dois.
+  </p>
+  <div class="problem-grid">
+    <div class="problem-card"><div class="icon">🧠</div><h3>Vício Químico</h3><p>A nicotina reprograma seu cérebro em dias. A Fase 1 zera essa dependência com um protocolo de 15 dias.</p></div>
+    <div class="problem-card"><div class="icon">🔁</div><h3>Vício do Hábito</h3><p>Café, estresse, pausa no trabalho — tudo virou gatilho. A Fase 2 quebra esses padrões em 30 dias.</p></div>
+    <div class="problem-card"><div class="icon">😤</div><h3>Recaída</h3><p>A maioria recai porque não tem plano para o dia difícil. Aqui você terá — detalhado, com scripts de emergência.</p></div>
+  </div>
+</section>
+
+<!-- MÉTODO -->
+<section class="method-section">
+  <div class="method-inner">
+    <div class="reveal">
+      <p class="section-label">O método</p>
+      <h2 class="section-title">Duas fases.<br>45 dias. Livre para sempre.</h2>
+    </div>
+    <div class="phases">
+      <div class="phase-card fire-phase reveal">
+        <div class="phase-num">15</div>
+        <span class="phase-tag">Fase 1 · Dias 1–15</span>
+        <h3>Quebrar o Vício Químico</h3>
+        <p>Protocolo diário para eliminar a dependência de nicotina sem abstinência severa.</p>
+        <ul class="phase-items">
+          <li>Cronograma de redução dia a dia</li>
+          <li>Técnicas de respiração anti-fissura</li>
+          <li>O que comer para suavizar a abstinência</li>
+          <li>Scripts para os momentos críticos</li>
+        </ul>
+      </div>
+      <div class="phase-card green-phase reveal">
+        <div class="phase-num">45</div>
+        <span class="phase-tag">Fase 2 · Dias 16–45</span>
+        <h3>Quebrar o Hábito</h3>
+        <p>Reprograme os gatilhos emocionais e sociais que sempre te puxaram de volta.</p>
+        <ul class="phase-items">
+          <li>Mapeamento dos seus gatilhos pessoais</li>
+          <li>Substituições comportamentais eficazes</li>
+          <li>Como lidar com festas, bar e pressão social</li>
+          <li>Plano anti-recaída para situações de estresse</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEPOIMENTOS -->
+<section class="testi-section reveal">
+  <p class="section-label">Quem já venceu</p>
+  <h2 class="section-title">Resultados reais.<br>Pessoas reais.</h2>
+  <div class="testi-grid">
+    <div class="testi-card">
+      <div class="stars">★★★★★</div>
+      <blockquote>"Fumava há 11 anos. Já tentei de tudo — adesivo, chiclete, força de vontade. O que funcionou foi entender que tinha dois vícios separados. Em 25 dias havia parado."</blockquote>
+      <div class="author">Yago M.</div>
+      <span class="result">✔ Parou em 25 dias</span>
+    </div>
+    <div class="testi-card">
+      <div class="stars">★★★★★</div>
+      <blockquote>"Criei este método na minha própria pele. Fui o primeiro cobaia — e funcionou. Aí decidi compartilhar com quem também quer essa liberdade."</blockquote>
+      <div class="author">Autor do Ebook</div>
+      <span class="result">✔ Método criado por quem passou por isso</span>
+    </div>
+  </div>
+</section>
+
+<!-- OFERTA -->
+<section class="offer-section" id="oferta">
+  <div class="offer-inner">
+    <div class="reveal">
+      <p class="section-label">Sua decisão</p>
+      <h2 class="section-title">Quanto vale respirar<br>sem culpa?</h2>
+    </div>
+    <div class="offer-box reveal">
+      <div class="offer-price"><sup>R$</sup>34<sup>,99</sup></div>
+      <p class="offer-price-note">pagamento único · acesso vitalício</p>
+      <ul class="offer-includes">
+        <li>Ebook completo "Vença Seu Vício" (PDF)</li>
+        <li>Protocolo Fase 1 — 15 dias para parar de fumar</li>
+        <li>Protocolo Fase 2 — 30 dias para largar o hábito</li>
+        <li>Cronograma diário passo a passo</li>
+        <li>Scripts de emergência para dias difíceis</li>
+        <li>Plano anti-recaída para festas e estresse</li>
+      </ul>
+      <a href="#" class="cta-btn-large">Quero minha liberdade agora →</a>
+      <p class="guarantee">🔒 Pagamento seguro · Entrega imediata por e-mail</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2025 Vença Seu Vício · Todos os direitos reservados</p>
+  <p style="margin-top:8px;">Resultados podem variar. Este ebook é informativo e não substitui orientação médica.</p>
+</footer>
+
+<script>
+// SPARKS
+const sparksEl = document.getElementById('sparks');
+for (let i = 0; i < 35; i++) {
+  const s = document.createElement('div');
+  s.className = 'spark';
+  s.style.left = Math.random() * 100 + '%';
+  s.style.bottom = '-6px';
+  s.style.animationDuration = (7 + Math.random() * 12) + 's';
+  s.style.animationDelay = (Math.random() * 15) + 's';
+  const size = 1 + Math.random() * 3;
+  s.style.width = s.style.height = size + 'px';
+  s.style.background = ['#FFD23F','#FF6B35','#FF3D00','#fff'][Math.floor(Math.random()*4)];
+  sparksEl.appendChild(s);
+}
+
+// SCROLL REVEAL
+const revealEls = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+}, { threshold: 0.1 });
+revealEls.forEach(r => obs.observe(r));
+
+// ─── VSL ───
+// ⚙️ AJUSTE AQUI: coloque a duração real do seu vídeo em segundos
+const VIDEO_DURATION = 180; // ex: 180 = 3 minutos
+
+const placeholder    = document.getElementById('vslPlaceholder');
+const iframeWrap     = document.getElementById('vslIframeWrap');
+const iframe         = document.getElementById('vslIframe');
+const blocker        = document.getElementById('vslBlocker');
+const blockMsg       = document.getElementById('vslBlockMsg');
+const progressFill   = document.getElementById('vslProgressFill');
+const timerText      = document.getElementById('vslTimerText');
+const vslCta         = document.getElementById('vslCta');
+const hintWatch      = document.getElementById('hintWatch');
+
+let elapsed = 0, interval = null, started = false, msgTimeout;
+
+function formatTime(s) {
+  return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+}
+
+function showBlockMsg() {
+  blockMsg.classList.add('show');
+  clearTimeout(msgTimeout);
+  msgTimeout = setTimeout(() => blockMsg.classList.remove('show'), 2200);
+}
+
+function unlockCTA() {
+  clearInterval(interval);
+  timerText.textContent = 'Vídeo concluído ✔';
+  vslCta.classList.add('visible');
+  hintWatch.classList.add('hidden');
+  blocker.style.pointerEvents = 'none';
+}
+
+function startTimer() {
+  if (started) return;
+  started = true;
+  timerText.textContent = `00:00 / ${formatTime(VIDEO_DURATION)}`;
+  interval = setInterval(() => {
+    elapsed++;
+    progressFill.style.width = Math.min((elapsed / VIDEO_DURATION) * 100, 100) + '%';
+    timerText.textContent = `${formatTime(elapsed)} / ${formatTime(VIDEO_DURATION)}`;
+    if (elapsed >= VIDEO_DURATION) unlockCTA();
+  }, 1000);
+}
+
+// Clique no placeholder
+placeholder.addEventListener('click', () => {
+  placeholder.style.display = 'none';
+  iframeWrap.style.display = 'block';
+  iframe.src = iframe.dataset.src; // carrega o vídeo só quando clicado
+  startTimer();
+});
+
+// Tentativa de interagir com o player
+blocker.addEventListener('click', showBlockMsg);
+
+// Bloquear teclado (espaço, setas, M de mute)
+document.addEventListener('keydown', e => {
+  const blocked = ['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyM'];
+  if (started && elapsed < VIDEO_DURATION && blocked.includes(e.code)) {
+    e.preventDefault();
+    showBlockMsg();
+  }
+});
+</script>
+</body>
+</html>
